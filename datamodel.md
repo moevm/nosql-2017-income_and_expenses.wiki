@@ -2,7 +2,7 @@
 ### a.	Нереляционная модель данных (для вашей СУБД)
 ### I. Графическое представление
 
-![](https://pp.userapi.com/c841637/v841637047/358e4/22SQBejPEc8.jpg)
+![](https://pp.userapi.com/c841637/v841637047/358db/oWZ0wvz8MkQ.jpg)
 
 ### II. Описание назначений коллекций, типов данных и сущностей
 В данной БД коллекции представляют собой годы , состоящие из месяцев, и месяцы, состоящие из дней , ожидаемого дохода за месяц(income) и суммы, которую необходимо накопить(sum_to_acum). Дни имеют 4 поля – дата(date), ожидаемый расход за день(exp_expence), непредвиденный расход за день(unexp_expence) и непредвиденный доход за день(unexp_income). Дата имеет тип date, все виды расходов и доходов имеют тип integer. 
@@ -21,40 +21,29 @@
        “income” : 8 байт
        “sum_to_acum” : 8 байт
     }
-Итого 44 байта на день. В среднем месяц займет 44 * 31 + 16 = 940 байт.
+Итого 44 байта на день. 
+В среднем месяц займет D * M + 16, где D объем данных на один день, М – среднее количество дней в месяце.
+В среднем размер бд будет  С* (D * M + 16), где С –количество месяцев
+
 
 
 ### IV. Запросы к модели, с помощью которых реализуются сценарии использования
 Внесение информации о доходах
 
-    var collection = database.GetCollection<BsonDocument>("months");
-    var result = await collection.ReplaceOneAsync(new BsonDocument("income", "20000"),new BsonDocument
-    {
-       ("income", "30000"
-    };
+    db.monthn.update({_id:”0”},{$set income:”sum”})
 
 Внесение информации о расходах
 
-    var collection = database.GetCollection<BsonDocument>("months");
-                var result = await collection.ReplaceOneAsync(new BsonDocument("date", "*today*"),
-                    new BsonDocument
-                    {
-                        ("exp_expence", "3000")
-                    };
+   db.monthn.update({date:”date”},{$set exp_expense:”sum”})
 
 
-Просмотр статистики
+Просмотр статистики за день
 
-    var filter = new BsonDocument("date", "*today*");
-                var month = await collection.Find(filter).ToListAsync();
+    db.monthn.find({date:”date”},{date:0})
 
 Просмотр статистики за период
 
-    var filter = new BsonDocument("$and", new BsonArray{
-        new BsonDocument("date",new BsonDocument("$gt", 31.03.2013)),
-        new BsonDocument("date",new BsonDocument("$lt", 31.04.13))
-    });
-    var month = await collection.Find(filter).ToListAsync();
+    db.monthn.find({date:{$lte:”date1”, $gte: ”date2”}},{date:0})
 
 
 ## SQL модель
@@ -71,13 +60,32 @@
 
 ### Просмотр статистики
 
-    SELECT * FROM ‘day’ WHERE ‘date’ = 10.10.2017
+    SELECT exp_expence,unexp_expence,unexp_income FROM ‘day’ WHERE ‘date’ = 10.10.2017
 
 ### Просмотр статистики за период
 
-    SELECT * FROM ‘day’ WHERE ‘date’ BETWEEN 20.10.2017 AND 25.10.2017  
+    SELECT exp_expence,unexp_expence,unexp_income FROM ‘day’ WHERE ‘date’ BETWEEN 20.10.2017 AND 25.10.2017   
 
 ### Сравнение моделей
+
+#### Сравнение количества запросов
+
+Внесение информации о доходах
+Реляционная модель: один запрос.
+Документно-ориентированная модель: один запрос
+
+Внесение информации о расходах
+Реляционная модель: один запрос.
+Документно-ориентированная модель: один запрос
+
+Просмотр статистики за день
+Реляционная модель: один запрос.
+Документно-ориентированная модель: один запрос
+
+Просмотр статистики за период
+Реляционная модель: k запросов, if k длина периода.
+Документно-ориентированная модель: k запросов, if k длина периода
+
 Удельный объем информации - где данные занимают больший объем при прочих равных
 При прочих равных условиях реляционная модель занимает больший объем данных.
 
